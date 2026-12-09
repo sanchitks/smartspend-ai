@@ -30,7 +30,8 @@ def client():
     Base.metadata.create_all(engine)
     with SessionLocal() as db:
         seed_defaults(db)
-    for limiter in (auth_api.LOGIN_BY_IP, auth_api.LOGIN_BY_EMAIL, auth_api.REGISTER_BY_IP, ai_api.AI_LIMIT):
+    for limiter in (auth_api.LOGIN_BY_IP, auth_api.LOGIN_BY_EMAIL, auth_api.REGISTER_BY_IP, auth_api.FORGOT_BY_IP,
+                    auth_api.FORGOT_BY_EMAIL, auth_api.RESET_BY_IP, ai_api.AI_LIMIT):
         limiter.reset()
     with TestClient(app) as c:
         yield c

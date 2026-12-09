@@ -36,9 +36,32 @@ class RegisterIn(BaseModel):
     @field_validator("password")
     @classmethod
     def _strength(cls, v: str) -> str:
-        if v.strip() != v or len(set(v)) < 4:
-            raise ValueError("Choose a stronger password: at least 8 characters, not just repeats.")
-        return v
+        return _strong_password(v)
+
+
+def _strong_password(v: str) -> str:
+    if v.strip() != v or len(set(v)) < 4:
+        raise ValueError("Choose a stronger password: at least 8 characters, not just repeats.")
+    return v
+
+
+class ForgotPasswordIn(BaseModel):
+    email: EmailStr
+
+    @field_validator("email")
+    @classmethod
+    def _lower(cls, v: str) -> str:
+        return v.lower()
+
+
+class ResetPasswordIn(BaseModel):
+    token: Annotated[str, StringConstraints(min_length=20, max_length=200, pattern=r"^[A-Za-z0-9_-]+$")]
+    password: Annotated[str, StringConstraints(min_length=8, max_length=128)]
+
+    @field_validator("password")
+    @classmethod
+    def _strength(cls, v: str) -> str:
+        return _strong_password(v)
 
 
 class LoginIn(BaseModel):

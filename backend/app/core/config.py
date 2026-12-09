@@ -26,6 +26,15 @@ class Settings(BaseSettings):
 
     cors_allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
+    # Password reset emails. With BREVO_API_KEY and EMAIL_FROM_ADDRESS set they go through Brevo's HTTPS API
+    # (Render's free plan blocks SMTP). Without them, development writes the email to the API log and production
+    # reports password reset as unavailable.
+    frontend_url: str = "http://localhost:5173"  # where the reset link points, e.g. https://<user>.github.io/<repo>
+    brevo_api_key: str = ""
+    email_from_address: str = ""
+    email_from_name: str = "SmartSpend AI"
+    password_reset_minutes: int = Field(default=30, ge=5, le=24 * 60)
+
     # auto: Claude when an API key is configured, otherwise the offline demo provider.
     ai_provider: str = "auto"
     anthropic_api_key: str = ""

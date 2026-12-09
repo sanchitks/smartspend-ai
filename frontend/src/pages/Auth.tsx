@@ -68,8 +68,9 @@ export function Login() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from ?? "/app";
-  const [email, setEmail] = useState("");
+  const state = location.state as { from?: string; message?: string; email?: string } | null;
+  const from = state?.from ?? "/app";
+  const [email, setEmail] = useState(state?.email ?? "");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -105,13 +106,18 @@ export function Login() {
       }
     >
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-        {error && <Notice tone="error">{error}</Notice>}
+        {error ? <Notice tone="error">{error}</Notice> : state?.message && <Notice tone="success">{state.message}</Notice>}
         <Field label="Email" htmlFor="email">
           <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         </Field>
-        <Field label="Password" htmlFor="password">
-          <PasswordInput id="password" value={password} onChange={setPassword} autoComplete="current-password" />
-        </Field>
+        <div>
+          <Field label="Password" htmlFor="password">
+            <PasswordInput id="password" value={password} onChange={setPassword} autoComplete="current-password" />
+          </Field>
+          <Link to="/forgot-password" state={{ email }} className="mt-2 inline-block text-sm font-medium text-brand hover:underline">
+            Forgot password?
+          </Link>
+        </div>
         <Button type="submit" loading={busy} className="mt-2 w-full">
           Log in
         </Button>
@@ -187,6 +193,154 @@ export function Register() {
           summaries are sent to an AI provider to produce an answer. SmartSpend gives general budgeting help, not
           financial advice.
         </p>
+      </form>
+    </AuthLayout>
+  );
+}
+
+export function ForgotPassword() {
+  const location = useLocation();
+  const [email, setEmail] = useState((location.state as { email?: string } | null)?.email ?? "");
+  const [fieldError, setFieldError] = useState<string | undefined>();
+  const [error, setError] = useState<string | null>(null);
+  const [sent, setSent] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return setFieldError("Enter the email you signed up with.");
+    setFieldError(undefined);
+    setError(null);
+    setBusy(true);
+    try {
+      const r = await api<{ message: string }>("/auth/password/forgot", { method: "POST", body: { email: email.trim() } });
+      setSent(r.message);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Couldn't send the email. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <AuthLayout
+      title="Reset your password"
+      subtitle="We'll email you a link to choose a new one."
+      footer={
+        <Link to="/login" className="font-medium text-brand hover:underline">
+          Back to log in
+        </Link>
+      }
+    >
+      {sent ? (
+        <div className="flex flex-col gap-3">
+          <Notice tone="success">{sent}</Notice>
+          <p className="text-sm text-ink-2">
+            The link works once and expires in 30 minutes. If it doesn't arrive in a few minutes, check your spam
+            folder.
+          </p>
+          <Button variant="secondary" onClick={() => setSent(null)} className="w-full">
+            Send another link
+          </Button>
+        </div>
+      ) : (
+        <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+          {error && <Notice tone="error">{error}</Notice>}
+          <Field label="Email" htmlFor="email" error={fieldError}>
+            <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} invalid={Boolean(fieldError)} />
+          </Field>
+          <Button type="submit" loading={busy} className="mt-2 w-full">
+            Email me a reset link
+          </Button>
+        </form>
+      )}
+    </AuthLayout>
+  );
+}
+
+/** Reads the one-time token from the link's #fragment, then removes it from the address bar and history. */
+function useResetToken() {
+  const [token] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get("token") ?? "");
+  useEffect(() => {
+    if (window.location.hash) {
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    }
+  }, []);
+  return token;
+}
+
+export function ResetPassword() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const token = useResetToken();
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const footer = (
+    <Link to="/login" className="font-medium text-brand hover:underline">
+      Back to log in
+    </Link>
+  );
+
+  if (!/^[A-Za-z0-9_-]{20,200}$/.test(token)) {
+    return (
+      <AuthLayout title="This link doesn't work" subtitle="It may be incomplete, used already or expired." footer={footer}>
+        <Link to="/forgot-password" className="inline-flex w-full justify-center rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-hover">
+          Request a new link
+        </Link>
+      </AuthLayout>
+    );
+  }
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    const found: Record<string, string> = {};
+    if (password.length < 8) found.password = "Use at least 8 characters.";
+    else if (confirm !== password) found.confirm = "The two passwords don't match.";
+    setErrors(found);
+    setError(null);
+    if (Object.keys(found).length) return;
+    setBusy(true);
+    try {
+      await api("/auth/password/reset", { method: "POST", body: { token, password } });
+      // Every session was signed out on the server; clear this device too.
+      if (user) await logout().catch(() => undefined);
+      navigate("/login", { replace: true, state: { message: "Password changed. Log in with your new password." } });
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setErrors(err.fieldErrors());
+        setError(err.message);
+      } else setError("Couldn't change your password. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <AuthLayout title="Choose a new password" subtitle="You'll be signed out on every device." footer={footer}>
+      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+        {error && !errors.password && (
+          <Notice tone="error">
+            {error}{" "}
+            {/expired|invalid/i.test(error) && (
+              <Link to="/forgot-password" className="font-medium underline">
+                Request a new link
+              </Link>
+            )}
+          </Notice>
+        )}
+        <Field label="New password" htmlFor="password" error={errors.password} hint="At least 8 characters.">
+          <PasswordInput id="password" value={password} onChange={setPassword} invalid={Boolean(errors.password)} autoComplete="new-password" />
+        </Field>
+        <Field label="Confirm new password" htmlFor="confirm" error={errors.confirm}>
+          <PasswordInput id="confirm" value={confirm} onChange={setConfirm} invalid={Boolean(errors.confirm)} autoComplete="new-password" />
+        </Field>
+        <Button type="submit" loading={busy} className="mt-2 w-full">
+          Change password
+        </Button>
       </form>
     </AuthLayout>
   );

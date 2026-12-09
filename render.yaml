@@ -18,6 +18,13 @@ services:
       - key: CORS_ALLOWED_ORIGINS
         # The website, then the Android app (https://localhost) and the iOS app (capacitor://localhost).
         value: https://sanchitks.github.io,https://localhost,capacitor://localhost
+      # Password reset emails: the link points at the website; Brevo sends them (Render's free plan blocks SMTP).
+      - key: FRONTEND_URL
+        value: https://sanchitks.github.io/smartspend-ai
+      - key: EMAIL_FROM_ADDRESS
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
       - key: AI_PROVIDER
         value: auto
       - key: DATABASE_URL

@@ -96,7 +96,7 @@ The core rule (PRD §1.2): **all amounts are calculated by code; the model only 
 | CSV import | Included, with a preview; invalid rows are listed with a reason and never silently dropped |
 | Budget period | Calendar month |
 | Refunds | Recorded as income in the **Refund** category; never netted against expenses |
-| Email verification and password reset | Not in this version (needs an email provider) |
+| Password reset | By emailed single-use link (30 minutes, stored hashed); signs out every device. Email verification isn't built yet |
 | Alert policy | One alert per budget, per month, per threshold. A single big jump creates only the highest alert crossed. Past alerts are kept even if spending later drops |
 
 ## Project layout
@@ -111,7 +111,7 @@ backend/
     models.py     # SQLAlchemy entities
     schemas.py    # Pydantic schemas
   alembic/        # migrations (PostgreSQL)
-  tests/          # 81 tests
+  tests/          # 90 tests
 frontend/         # React + TypeScript + Tailwind + Recharts (Vite)
 ```
 
@@ -140,10 +140,12 @@ frontend/         # React + TypeScript + Tailwind + Recharts (Vite)
 cd backend && .venv/Scripts/python -m pytest
 ```
 
-81 tests cover:
+90 tests cover:
 
 - Money and threshold unit tests.
 - Auth and security: cross-user access, expired and forged tokens, rate limits, CORS, body size.
+- Password reset: no hint whether an email has an account, single-use and expiring links, hashed storage,
+  sign-out everywhere, per-email limits.
 - Every critical test case in PRD §15.3.
 - AI contract tests with a faked Claude: malformed JSON, schema failures, refusals, truncation, timeouts, rate
   limits.
@@ -166,6 +168,10 @@ How the live version is deployed:
 - **API:** Render runs the `backend` folder (`render.yaml`) and applies migrations on every start. Secrets
   (`DATABASE_URL`, `JWT_SECRET_KEY`, `ANTHROPIC_API_KEY`) live only in Render's settings.
 - **Turning on Claude in production:** add `ANTHROPIC_API_KEY` to the Render service's environment.
+- **Password reset emails:** set `BREVO_API_KEY` and `EMAIL_FROM_ADDRESS` (a sender verified in Brevo) on
+  Render, plus `FRONTEND_URL` (the website address the link opens). Brevo sends over HTTPS because Render's
+  free plan blocks SMTP. Until those are set, "Forgot password?" says reset isn't available. Locally, the email
+  and its link appear in the API's console.
 
 `docker compose up --build` runs the API with PostgreSQL. **The Docker files haven't been tested, because Docker
 isn't installed on the development machine.**
@@ -198,6 +204,6 @@ The project folder name contains `&`, which breaks npm's `.cmd` shortcuts. That'
 
 ## Not done yet
 
-- Email verification and password reset.
+- Email verification.
 - Recurring-transaction suggestions (P2) and email or push notifications (P2).
 - Dark mode, and splitting the frontend bundle (charts load with the main bundle).

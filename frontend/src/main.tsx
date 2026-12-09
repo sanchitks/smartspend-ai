@@ -10,7 +10,7 @@ import { AuthProvider, useAuth } from "./lib/auth";
 import { isNativeApp, setUpNativeApp } from "./lib/native";
 import { Analytics } from "./pages/Analytics";
 import { Assistant } from "./pages/Assistant";
-import { Login, Register } from "./pages/Auth";
+import { ForgotPassword, Login, Register, ResetPassword } from "./pages/Auth";
 import { Budgets } from "./pages/Budgets";
 import { Dashboard } from "./pages/Dashboard";
 import { Goals } from "./pages/Goals";
@@ -35,6 +35,8 @@ const router = createBrowserRouter([
   { path: "/", element: isNativeApp ? <Navigate to="/app" replace /> : <Landing /> },
   { path: "/login", element: <Login /> },
   { path: "/register", element: <Register /> },
+  { path: "/forgot-password", element: <ForgotPassword /> },
+  { path: "/reset-password", element: <ResetPassword /> },
   {
     path: "/onboarding",
     element: (
