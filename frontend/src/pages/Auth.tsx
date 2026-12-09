@@ -28,7 +28,7 @@ function useServerWaking() {
 function AuthLayout({ title, subtitle, children, footer }: { title: string; subtitle: string; children: ReactNode; footer: ReactNode }) {
   const waking = useServerWaking();
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-canvas px-4 py-10">
+    <div className="flex min-h-safe flex-col items-center justify-center bg-canvas px-4 py-10">
       <Link to="/" aria-label="SmartSpend AI home" className="mb-8">
         <Logo />
       </Link>

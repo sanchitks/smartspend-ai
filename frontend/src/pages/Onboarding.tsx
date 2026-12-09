@@ -66,7 +66,7 @@ export function Onboarding() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col items-center bg-canvas px-4 py-10">
+    <div className="flex min-h-safe flex-col items-center bg-canvas px-4 py-10">
       <Logo className="mb-8" />
       <main className="w-full max-w-lg rounded-2xl border border-line bg-surface p-6 sm:p-8">
         <p className="text-sm font-medium text-brand">Step 1 of 1</p>

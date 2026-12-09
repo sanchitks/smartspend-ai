@@ -116,7 +116,7 @@ export function Assistant() {
         </ul>
       </aside>
 
-      <Card className="flex h-[calc(100dvh-7.5rem)] min-h-[480px] flex-col lg:h-[calc(100dvh-4rem)]">
+      <Card className="flex h-[calc(100dvh-7.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-[480px] flex-col lg:h-[calc(100dvh-4rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))]">
         <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
           <div>
             <h1 className="flex items-center gap-2 font-semibold">

@@ -170,6 +170,27 @@ How the live version is deployed:
 `docker compose up --build` runs the API with PostgreSQL. **The Docker files haven't been tested, because Docker
 isn't installed on the development machine.**
 
+## Mobile apps (Android and iOS)
+
+The apps are the same React code wrapped by [Capacitor](https://capacitorjs.com) (`frontend/android`,
+`frontend/ios`, `frontend/capacitor.config.ts`). They use the same API and accounts as the website, open straight
+to the dashboard, handle Android's back button, and keep clear of notches and the home indicator.
+
+- **Android:** `.github/workflows/mobile.yml` builds a signed APK (to share directly) and an AAB (for Google
+  Play). Push a tag such as `v1.0.0`, or run the workflow by hand with "publish" ticked, to publish a GitHub
+  Release. The latest APK is always at
+  <https://github.com/sanchitks/smartspend-ai/releases/latest/download/SmartSpend-AI.apk>.
+  The signing key lives outside the repository and in GitHub secrets (`ANDROID_KEYSTORE_BASE64`,
+  `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`). Every update must be signed with that same key.
+- **iOS:** the workflow builds for the iPhone Simulator to show the project compiles. To install on iPhones you
+  need an Apple Developer account. Then sign the app and distribute it through TestFlight or the App Store.
+  Apple doesn't allow sharing an installable file the way Android does.
+- **The API must allow the apps' origins:** `CORS_ALLOWED_ORIGINS` includes `https://localhost` (Android) and
+  `capacitor://localhost` (iOS).
+- **Local commands:** `npm run mobile:sync` builds the web app and copies it into both projects.
+  `npm run mobile:icons` redraws the icons and splash screens from the logo. Building the Android app locally
+  needs Android Studio, and building the iOS app needs a Mac with Xcode.
+
 ## Note for Windows
 
 The project folder name contains `&`, which breaks npm's `.cmd` shortcuts. That's why the npm scripts call

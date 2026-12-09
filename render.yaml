@@ -16,7 +16,8 @@ services:
       - key: APP_ENV
         value: production
       - key: CORS_ALLOWED_ORIGINS
-        value: https://sanchitks.github.io
+        # The website, then the Android app (https://localhost) and the iOS app (capacitor://localhost).
+        value: https://sanchitks.github.io,https://localhost,capacitor://localhost
       - key: AI_PROVIDER
         value: auto
       - key: DATABASE_URL

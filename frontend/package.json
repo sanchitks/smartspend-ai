@@ -8,9 +8,18 @@
     "dev": "node node_modules/vite/bin/vite.js",
     "build": "node node_modules/typescript/bin/tsc --noEmit && node node_modules/vite/bin/vite.js build",
     "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
-    "preview": "node node_modules/vite/bin/vite.js preview"
+    "preview": "node node_modules/vite/bin/vite.js preview",
+    "build:mobile": "node node_modules/typescript/bin/tsc --noEmit && node node_modules/vite/bin/vite.js build --mode mobile",
+    "cap": "node node_modules/@capacitor/cli/bin/capacitor",
+    "mobile:sync": "npm run build:mobile && node node_modules/@capacitor/cli/bin/capacitor sync",
+    "mobile:icons": "node scripts/make-app-icons.mjs && node node_modules/@capacitor/assets/bin/capacitor-assets generate --android --ios --assetPath assets --iconBackgroundColor \"#0e6b58\" --iconBackgroundColorDark \"#0e6b58\" --splashBackgroundColor \"#0e6b58\" --splashBackgroundColorDark \"#0e6b58\""
   },
   "dependencies": {
+    "@capacitor/android": "9.1.1",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/core": "9.1.1",
+    "@capacitor/ios": "9.1.1",
+    "@capacitor/splash-screen": "9.0.2",
     "@fontsource-variable/ibm-plex-sans": "5.3.0",
     "lucide-react": "1.77.0",
     "react": "19.3.1",
@@ -19,6 +28,8 @@
     "recharts": "3.11.0"
   },
   "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "9.1.1",
     "@tailwindcss/vite": "4.3.5",
     "@types/node": "24.19.2",
     "@types/react": "19.3.0",
@@ -27,5 +38,8 @@
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
     "vite": "8.3.8"
+  },
+  "overrides": {
+    "tar": "8.1.5"
   }
 }

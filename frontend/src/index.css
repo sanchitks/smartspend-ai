@@ -47,6 +47,18 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    /* Phones with notches, and the Android/iOS apps: keep content clear of the status bar and home indicator.
+       Every inset is 0 on desktops and older phones. */
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  /* A solid strip behind the status bar, so scrolled content never shows through it. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: env(safe-area-inset-top);
+    background: var(--color-surface);
+    z-index: 60;
   }
   :focus-visible {
     outline: 2px solid var(--color-brand);
@@ -59,6 +71,17 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/* Full screen height minus the safe-area padding on <body>. */
+@utility min-h-safe {
+  min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+@utility h-safe {
+  height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+@utility top-safe {
+  top: env(safe-area-inset-top);
 }
 
 .tnum {

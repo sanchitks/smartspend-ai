@@ -7,7 +7,7 @@ import { useAuth } from "../lib/auth";
 export function Landing() {
   const { user } = useAuth();
   return (
-    <div className="min-h-dvh bg-surface">
+    <div className="min-h-safe bg-surface">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-6">
         <Logo />
         <nav className="flex items-center gap-2 text-sm">

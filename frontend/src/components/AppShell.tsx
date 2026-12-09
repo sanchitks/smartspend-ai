@@ -96,13 +96,13 @@ export function AppShell() {
   );
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[248px_1fr]">
+    <div className="min-h-safe lg:grid lg:grid-cols-[248px_1fr]">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2">
         Skip to content
       </a>
 
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 border-r border-line bg-surface px-3 py-5 lg:flex">
+      <aside className="sticky top-safe hidden h-safe flex-col gap-6 border-r border-line bg-surface px-3 py-5 lg:flex">
         <div className="px-3">
           <Logo />
         </div>
@@ -111,7 +111,7 @@ export function AppShell() {
       </aside>
 
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-surface px-4 lg:hidden">
+      <header className="sticky top-safe z-30 flex h-14 items-center justify-between border-b border-line bg-surface px-4 lg:hidden">
         <Logo />
         <button
           className="relative grid size-10 place-items-center rounded-lg hover:bg-canvas"
@@ -126,7 +126,7 @@ export function AppShell() {
       {menuOpen && (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="absolute inset-0 bg-ink/40" onClick={() => setMenuOpen(false)} />
-          <div className="absolute inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col gap-4 bg-surface px-3 py-4 shadow-xl">
+          <div className="absolute inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col gap-4 bg-surface px-3 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-xl">
             <div className="flex items-center justify-between px-3">
               <span className="text-sm font-semibold">Menu</span>
               <button className="grid size-9 place-items-center rounded-lg hover:bg-canvas" onClick={() => setMenuOpen(false)} aria-label="Close menu">

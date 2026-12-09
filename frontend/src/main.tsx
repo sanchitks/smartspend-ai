@@ -7,6 +7,7 @@ import { Navigate, RouterProvider, createBrowserRouter, useLocation } from "reac
 import { AppShell } from "./components/AppShell";
 import { Spinner } from "./components/ui";
 import { AuthProvider, useAuth } from "./lib/auth";
+import { isNativeApp, setUpNativeApp } from "./lib/native";
 import { Analytics } from "./pages/Analytics";
 import { Assistant } from "./pages/Assistant";
 import { Login, Register } from "./pages/Auth";
@@ -30,7 +31,8 @@ function RequireAuth({ children, allowNotOnboarded }: { children: ReactNode; all
 }
 
 const router = createBrowserRouter([
-  { path: "/", element: <Landing /> },
+  // The app opens straight to the dashboard (or the login screen); the marketing page is for the website.
+  { path: "/", element: isNativeApp ? <Navigate to="/app" replace /> : <Landing /> },
   { path: "/login", element: <Login /> },
   { path: "/register", element: <Register /> },
   {
@@ -72,6 +74,8 @@ if (window.top !== window.self) {
   }
   throw new Error("SmartSpend can't be shown inside a frame.");
 }
+
+setUpNativeApp();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

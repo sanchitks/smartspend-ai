@@ -4,7 +4,7 @@ import { Logo } from "../components/Logo";
 
 export function NotFound() {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-canvas px-4 text-center">
+    <main className="flex min-h-safe flex-col items-center justify-center gap-4 bg-canvas px-4 text-center">
       <Logo />
       <h1 className="mt-6 text-2xl font-semibold">Page not found</h1>
       <p className="text-sm text-muted">The page you were looking for doesn't exist.</p>
