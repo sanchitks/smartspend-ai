@@ -172,6 +172,12 @@ How the live version is deployed:
   Render, plus `FRONTEND_URL` (the website address the link opens). Brevo sends over HTTPS because Render's
   free plan blocks SMTP. Until those are set, "Forgot password?" says reset isn't available. Locally, the email
   and its link appear in the API's console.
+- **Search and link previews:** the website build puts the landing page's HTML into `index.html`
+  (`frontend/scripts/prerender.mjs`), adds the title, description, link-preview tags and structured data, and
+  writes `robots.txt` and `sitemap.xml`. Every other page is marked `noindex`. Optional repository variables:
+  `SITE_URL` (only needed with a custom domain) and `GOOGLE_SITE_VERIFICATION` (the code from Google Search
+  Console's "HTML tag" method). The share picture is `frontend/public/og-image.png`; `npm run social-image`
+  redraws it.
 
 `docker compose up --build` runs the API with PostgreSQL. **The Docker files haven't been tested, because Docker
 isn't installed on the development machine.**

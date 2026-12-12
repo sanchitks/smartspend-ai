@@ -1,6 +1,6 @@
 import "./index.css";
 
-import { StrictMode, type ReactNode } from "react";
+import { StrictMode, Suspense, lazy, type ComponentType, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { Navigate, RouterProvider, createBrowserRouter, useLocation } from "react-router";
 
@@ -8,18 +8,19 @@ import { AppShell } from "./components/AppShell";
 import { Spinner } from "./components/ui";
 import { AuthProvider, useAuth } from "./lib/auth";
 import { isNativeApp, setUpNativeApp } from "./lib/native";
-import { Analytics } from "./pages/Analytics";
-import { Assistant } from "./pages/Assistant";
 import { ForgotPassword, Login, Register, ResetPassword } from "./pages/Auth";
-import { Budgets } from "./pages/Budgets";
-import { Dashboard } from "./pages/Dashboard";
-import { Goals } from "./pages/Goals";
 import { Landing } from "./pages/Landing";
 import { NotFound } from "./pages/NotFound";
-import { Notifications } from "./pages/Notifications";
-import { Onboarding } from "./pages/Onboarding";
-import { Settings } from "./pages/Settings";
-import { Transactions } from "./pages/Transactions";
+
+/** Signed-in screens load on demand, so the public landing page downloads only what it needs. */
+function onDemand(load: () => Promise<Record<string, unknown>>, name: string) {
+  const Page = lazy(async () => ({ default: (await load())[name] as ComponentType }));
+  return (
+    <Suspense fallback={<Spinner label="Loading" />}>
+      <Page />
+    </Suspense>
+  );
+}
 
 function RequireAuth({ children, allowNotOnboarded }: { children: ReactNode; allowNotOnboarded?: boolean }) {
   const { user, loading } = useAuth();
@@ -41,7 +42,7 @@ const router = createBrowserRouter([
     path: "/onboarding",
     element: (
       <RequireAuth allowNotOnboarded>
-        <Onboarding />
+        {onDemand(() => import("./pages/Onboarding"), "Onboarding")}
       </RequireAuth>
     ),
   },
@@ -53,18 +54,54 @@ const router = createBrowserRouter([
       </RequireAuth>
     ),
     children: [
-      { index: true, element: <Dashboard /> },
-      { path: "transactions", element: <Transactions /> },
-      { path: "budgets", element: <Budgets /> },
-      { path: "analytics", element: <Analytics /> },
-      { path: "assistant", element: <Assistant /> },
-      { path: "goals", element: <Goals /> },
-      { path: "notifications", element: <Notifications /> },
-      { path: "settings", element: <Settings /> },
+      { index: true, element: onDemand(() => import("./pages/Dashboard"), "Dashboard") },
+      { path: "transactions", element: onDemand(() => import("./pages/Transactions"), "Transactions") },
+      { path: "budgets", element: onDemand(() => import("./pages/Budgets"), "Budgets") },
+      { path: "analytics", element: onDemand(() => import("./pages/Analytics"), "Analytics") },
+      { path: "assistant", element: onDemand(() => import("./pages/Assistant"), "Assistant") },
+      { path: "goals", element: onDemand(() => import("./pages/Goals"), "Goals") },
+      { path: "notifications", element: onDemand(() => import("./pages/Notifications"), "Notifications") },
+      { path: "settings", element: onDemand(() => import("./pages/Settings"), "Settings") },
     ],
   },
   { path: "*", element: <NotFound /> },
 ], { basename: import.meta.env.BASE_URL.replace(/\/$/, "") || "/" });
+
+// A title for each screen (browser tabs, history), and only the landing page offered to search engines.
+const PAGE_TITLES: Record<string, string> = {
+  "/": "SmartSpend AI: Free Expense Tracker and Budget Planner",
+  "/login": "Log in",
+  "/register": "Create account",
+  "/forgot-password": "Forgot password",
+  "/reset-password": "Reset password",
+  "/onboarding": "Set up your account",
+  "/app": "Dashboard",
+  "/app/transactions": "Transactions",
+  "/app/budgets": "Budgets",
+  "/app/analytics": "Analytics",
+  "/app/assistant": "AI Assistant",
+  "/app/goals": "Savings Goals",
+  "/app/notifications": "Notifications",
+  "/app/settings": "Profile & Settings",
+};
+
+function updatePageMeta(pathname: string) {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+  const inApp = base && pathname.startsWith(base) ? pathname.slice(base.length) : pathname;
+  const path = inApp.replace(/\/+$/, "") || "/";
+  const title = PAGE_TITLES[path];
+  document.title = path === "/" ? title : `${title ?? "Page not found"} · SmartSpend AI`;
+  let robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+  if (!robots) {
+    robots = document.createElement("meta");
+    robots.name = "robots";
+    document.head.append(robots);
+  }
+  robots.content = path === "/" ? "index, follow" : "noindex";
+}
+
+updatePageMeta(router.state.location.pathname);
+router.subscribe((state) => updatePageMeta(state.location.pathname));
 
 // Refuse to run inside another site's frame (clickjacking); GitHub Pages can't send X-Frame-Options.
 if (window.top !== window.self) {

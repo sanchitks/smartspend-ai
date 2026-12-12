@@ -37,6 +37,10 @@ jobs:
         env:
           VITE_BASE: /${{ github.event.repository.name }}/
           VITE_API_URL: ${{ vars.API_URL }}
+          # Public address, for search and link-preview tags. Set the SITE_URL variable if you add a custom domain.
+          VITE_SITE_URL: ${{ vars.SITE_URL || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
+          # Optional: the content of Google Search Console's "HTML tag" verification method.
+          VITE_GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: frontend/dist

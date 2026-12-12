@@ -6,7 +6,8 @@
   "scripts": {
     "//": "Tools are run through node directly: npm's Windows .cmd shims break when the folder path contains '&'.",
     "dev": "node node_modules/vite/bin/vite.js",
-    "build": "node node_modules/typescript/bin/tsc --noEmit && node node_modules/vite/bin/vite.js build",
+    "build": "node node_modules/typescript/bin/tsc --noEmit && node node_modules/vite/bin/vite.js build && node scripts/prerender.mjs",
+    "social-image": "node scripts/make-social-image.mjs",
     "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
     "preview": "node node_modules/vite/bin/vite.js preview",
     "build:mobile": "node node_modules/typescript/bin/tsc --noEmit && node node_modules/vite/bin/vite.js build --mode mobile",
