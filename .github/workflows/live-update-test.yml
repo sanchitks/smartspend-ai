@@ -30,6 +30,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - run: npm ci
         working-directory: frontend
+      - name: Test builds only - allow plain http to the local test server (real apps download over https only)
+        working-directory: frontend
+        run: |
+          sed -i 's/      autoUpdate: false,/      autoUpdate: false,\n      httpsOnly: false,/' capacitor.config.ts
+          grep -q "httpsOnly: false" capacitor.config.ts
       - name: Build test-a into a debug APK (plain http allowed for the local test server only)
         working-directory: frontend
         env:
