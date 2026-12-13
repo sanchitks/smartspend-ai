@@ -197,6 +197,17 @@ to the dashboard, handle Android's back button, and keep clear of notches and th
 - **iOS:** the workflow builds for the iPhone Simulator to show the project compiles. To install on iPhones you
   need an Apple Developer account. Then sign the app and distribute it through TestFlight or the App Store.
   Apple doesn't allow sharing an installable file the way Android does.
+- **Live updates (no reinstall):** every push to `main` also publishes the app's screens on the website
+  (`<site>/app-updates/<native fingerprint>.json` plus a zip). The app checks when it starts and when it returns
+  to the screen after 30 minutes or more. It downloads new versions in the background, verifies the SHA-256, and
+  switches the next time it goes to the background. A version that doesn't start within 10 seconds is rolled
+  back and never downloaded again (`src/lib/liveUpdate.ts`, using `@capgo/capacitor-updater` with Capgo's cloud
+  service and statistics switched off).
+  - The native fingerprint is a hash of the Capacitor plugins and `capacitor.config.ts`. **When either changes,
+    tag a new release**: installed apps won't take web code built for different native parts. Instead they show
+    a "new version available" banner that downloads the latest APK.
+  - `.github/workflows/live-update-test.yml` (run by hand) tests updating, rollback and no-retry on an Android
+    emulator. Run it after changing the live-update code or the plugin.
 - **The API must allow the apps' origins:** `CORS_ALLOWED_ORIGINS` includes `https://localhost` (Android) and
   `capacitor://localhost` (iOS).
 - **Local commands:** `npm run mobile:sync` builds the web app and copies it into both projects.
