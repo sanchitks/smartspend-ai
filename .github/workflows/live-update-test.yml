@@ -35,13 +35,15 @@ jobs:
         run: |
           sed -i 's/      autoUpdate: false,/      autoUpdate: false,\n      httpsOnly: false,/' capacitor.config.ts
           grep -q "httpsOnly: false" capacitor.config.ts
-      - name: Build test-a into a debug APK (plain http allowed for the local test server only)
+      - name: Build test-a into a shrunk debug APK (plain http allowed for the local test server only)
         working-directory: frontend
         env:
           APP_BUNDLE_ID: test-a
         run: |
           npm run mobile:sync -- android
           sed -i 's/<application/<application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
+          # Shrink the test build the same way as release builds, so code removed by R8 shows up here too.
+          printf '\nandroid { buildTypes { debug { minifyEnabled true; proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro" } } }\n' >> android/app/build.gradle
           (cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon -q)
       - name: Build test-b (good) and test-c (broken, its JavaScript never runs)
         working-directory: frontend
