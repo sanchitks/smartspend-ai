@@ -45,6 +45,7 @@ jobs:
           # Shrink the test build the same way as release builds, so code removed by R8 shows up here too.
           printf '\nandroid { buildTypes { debug { minifyEnabled true; proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro" } } }\n' >> android/app/build.gradle
           (cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon -q)
+          test -s android/app/build/outputs/mapping/debug/mapping.txt && echo "R8 shrank the test build"
       - name: Build test-b (good) and test-c (broken, its JavaScript never runs)
         working-directory: frontend
         run: |
