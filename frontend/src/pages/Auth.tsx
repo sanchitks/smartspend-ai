@@ -6,6 +6,7 @@ import { Logo } from "../components/Logo";
 import { Button, Field, Input, Notice } from "../components/ui";
 import { ApiError, api } from "../lib/api";
 import { useAuth } from "../lib/auth";
+import { isNativeApp } from "../lib/native";
 
 /** The free API host sleeps when idle; tell people why the first request is slow instead of looking broken. */
 function useServerWaking() {
@@ -239,6 +240,12 @@ export function ForgotPassword() {
             The link works once and expires in 30 minutes. If it doesn't arrive in a few minutes, check your spam
             folder.
           </p>
+          {isNativeApp && (
+            <p className="text-sm text-ink-2">
+              The link opens in your phone's browser. After you choose a new password there, come back to the app and
+              log in with it.
+            </p>
+          )}
           <Button variant="secondary" onClick={() => setSent(null)} className="w-full">
             Send another link
           </Button>
