@@ -35,7 +35,8 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          VITE_BASE: /${{ github.event.repository.name }}/
+          # A custom domain (repository variable SITE_URL) serves the site from the root; github.io serves it from /<repo>/.
+          VITE_BASE: ${{ vars.SITE_URL != '' && '/' || format('/{0}/', github.event.repository.name) }}
           VITE_API_URL: ${{ vars.API_URL }}
           # Public address, for search and link-preview tags. Set the SITE_URL variable if you add a custom domain.
           VITE_SITE_URL: ${{ vars.SITE_URL || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
