@@ -119,6 +119,20 @@ def test_production_without_an_email_provider_says_so(client, outbox, monkeypatc
     assert outbox == []
 
 
+def test_production_needs_a_public_website_address(monkeypatch):
+    from app.core.config import get_settings
+
+    s = get_settings()
+    monkeypatch.setattr(s, "app_env", "production")
+    monkeypatch.setattr(s, "brevo_api_key", "test-key")
+    monkeypatch.setattr(s, "email_from_address", "sender@example.com")
+    for bad in ("http://localhost:5173", "https://127.0.0.1:5173", "http://example.github.io/app"):
+        monkeypatch.setattr(s, "frontend_url", bad)
+        assert email_service.email_available() is False, bad
+    monkeypatch.setattr(s, "frontend_url", "https://example.github.io/smartspend-ai")
+    assert email_service.email_available() is True
+
+
 def test_brevo_request_and_failures_are_contained(monkeypatch):
     import httpx
 

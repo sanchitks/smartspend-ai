@@ -15,9 +15,25 @@ def _brevo_ready() -> bool:
     return bool(s.brevo_api_key and s.email_from_address)
 
 
+def _links_point_to_the_website() -> bool:
+    """Reset links are built from FRONTEND_URL; in production it must be the public https address."""
+    url = get_settings().frontend_url.strip().lower()
+    return url.startswith("https://") and not any(h in url for h in ("localhost", "127.0.0.1"))
+
+
 def email_available() -> bool:
-    """Production needs a real provider; development and tests fall back to the log."""
-    return _brevo_ready() or not get_settings().is_production
+    """Production needs a real provider and a public FRONTEND_URL; development and tests fall back to the log."""
+    s = get_settings()
+    if not s.is_production:
+        return True
+    if not _brevo_ready():
+        return False
+    if not _links_point_to_the_website():
+        # Better to say reset is unavailable than to email links that open on the reader's own computer.
+        log.error("FRONTEND_URL is not a public https address, so password reset emails are switched off",
+                  extra={"frontend_url": s.frontend_url})
+        return False
+    return True
 
 
 def send_email(to_email: str, to_name: str, subject: str, text: str) -> None:
