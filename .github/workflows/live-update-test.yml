@@ -38,7 +38,7 @@ jobs:
           npm run mobile:sync -- android
           sed -i 's/<application/<application android:usesCleartextTraffic="true"/' android/app/src/main/AndroidManifest.xml
           (cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon -q)
-      - name: Build test-b (good) and test-c (broken: its JavaScript never runs)
+      - name: Build test-b (good) and test-c (broken, its JavaScript never runs)
         working-directory: frontend
         run: |
           serve=../live-update-serve
