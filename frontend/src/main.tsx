@@ -5,8 +5,10 @@ import { createRoot } from "react-dom/client";
 import { Navigate, RouterProvider, createBrowserRouter, useLocation } from "react-router";
 
 import { AppShell } from "./components/AppShell";
+import { AppUpdateBanner } from "./components/AppUpdateBanner";
 import { Spinner } from "./components/ui";
 import { AuthProvider, useAuth } from "./lib/auth";
+import { startLiveUpdates } from "./lib/liveUpdate";
 import { isNativeApp, setUpNativeApp } from "./lib/native";
 import { ForgotPassword, Login, Register, ResetPassword } from "./pages/Auth";
 import { Landing } from "./pages/Landing";
@@ -120,6 +122,9 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <AuthProvider>
       <RouterProvider router={router} />
+      {isNativeApp && <AppUpdateBanner />}
     </AuthProvider>
   </StrictMode>,
 );
+
+startLiveUpdates();

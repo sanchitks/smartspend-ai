@@ -24,3 +24,6 @@ Thumbs.db
 *.tsbuildinfo
 .vscode/
 .idea/
+
+# Live-update bundle built by the Pages workflow
+dist-app/

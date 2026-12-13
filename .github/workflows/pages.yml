@@ -42,6 +42,20 @@ jobs:
           VITE_SITE_URL: ${{ vars.SITE_URL || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
           # Optional: the content of Google Search Console's "HTML tag" verification method.
           VITE_GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+      - name: Publish the live update for the Android/iOS apps (see src/lib/liveUpdate.ts)
+        env:
+          VITE_API_URL: ${{ vars.API_URL }}
+          VITE_UPDATE_BASE_URL: ${{ format('{0}app-updates/', vars.SITE_URL || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name)) }}
+        run: |
+          npm run build:mobile -- --outDir dist-app
+          id=$(jq -r .id dist-app/bundle-info.json)
+          fingerprint=$(jq -r .fingerprint dist-app/bundle-info.json)
+          mkdir -p dist/app-updates
+          (cd dist-app && zip -qrX "../dist/app-updates/bundle-$id.zip" .)
+          sha=$(sha256sum "dist/app-updates/bundle-$id.zip" | cut -d' ' -f1)
+          jq -n --arg id "$id" --arg url "${VITE_UPDATE_BASE_URL}bundle-$id.zip" --arg sha256 "$sha" \
+            '{id: $id, url: $url, sha256: $sha256}' > "dist/app-updates/$fingerprint.json"
+          echo "Apps with native fingerprint $fingerprint will update to $id"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: frontend/dist

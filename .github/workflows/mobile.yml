@@ -32,6 +32,8 @@ concurrency:
 
 env:
   VITE_API_URL: ${{ vars.API_URL }}
+  # Where the app looks for live updates; must match the Pages workflow.
+  VITE_UPDATE_BASE_URL: ${{ format('{0}app-updates/', vars.SITE_URL || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name)) }}
 
 jobs:
   android:

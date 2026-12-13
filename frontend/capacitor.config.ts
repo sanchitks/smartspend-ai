@@ -22,6 +22,21 @@ const config: CapacitorConfig = {
       initialViewportFitValueHint: "cover",
       style: "LIGHT",
     },
+    // Live updates (src/lib/liveUpdate.ts): the app itself checks our GitHub Pages site and downloads new web
+    // bundles. The plugin's own cloud service is not used: no update checks, channels or statistics go to Capgo.
+    CapacitorUpdater: {
+      autoUpdate: false,
+      updateUrl: "",
+      channelUrl: "",
+      statsUrl: "",
+      // A new bundle must start and call notifyAppReady() within 10 s, or the app goes back to the previous one.
+      appReadyTimeout: 10000,
+      // Keep failed bundles marked as failed, so the same broken update is never downloaded again.
+      autoDeleteFailed: false,
+      autoDeletePrevious: true,
+      // Installing a new APK drops downloaded bundles, so the APK's own (newer) files are used.
+      resetWhenUpdate: true,
+    },
   },
 };
 

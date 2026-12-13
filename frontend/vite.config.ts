@@ -1,5 +1,6 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
+import { createHash } from "node:crypto";
 import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig, loadEnv, type ConfigEnv, type Plugin } from "vite";
@@ -116,17 +117,67 @@ function spaFallback(): Plugin {
   };
 }
 
+/**
+ * Live updates for the Android/iOS apps (src/lib/liveUpdate.ts). Every app build carries:
+ * - a bundle id: the commit it was built from, so the app can tell whether a newer build is published;
+ * - a native fingerprint: a hash of everything the web code needs from the installed app (the Capacitor plugins
+ *   and their settings). A live update is only offered to apps with the same fingerprint; anything else needs
+ *   a new APK.
+ * The build also writes bundle-info.json, which the Pages workflow uses to publish the update.
+ */
+function nativeFingerprint(): string {
+  const pkg = JSON.parse(readFileSync(resolve(process.cwd(), "package.json"), "utf8"));
+  const plugins = Object.entries<string>(pkg.dependencies ?? {})
+    .filter(([name]) => name.startsWith("@capacitor/") || name.startsWith("@capgo/"))
+    .sort(([a], [b]) => a.localeCompare(b));
+  const config = readFileSync(resolve(process.cwd(), "capacitor.config.ts"), "utf8").replace(/\r\n/g, "\n");
+  return createHash("sha256").update(JSON.stringify({ plugins, config })).digest("hex").slice(0, 16);
+}
+
+function appBundleInfo(): { plugin: Plugin; define: Record<string, string> } {
+  let outDir = "dist";
+  const info = {
+    id: process.env.APP_BUNDLE_ID || (process.env.GITHUB_SHA ?? "").slice(0, 12) || "dev",
+    fingerprint: nativeFingerprint(),
+    updateBaseUrl: process.env.VITE_UPDATE_BASE_URL ?? "",
+  };
+  return {
+    define: {
+      __APP_BUNDLE_ID__: JSON.stringify(info.id),
+      __APP_NATIVE_FINGERPRINT__: JSON.stringify(info.fingerprint),
+      __APP_UPDATE_BASE_URL__: JSON.stringify(info.updateBaseUrl),
+    },
+    plugin: {
+      name: "smartspend-app-bundle-info",
+      apply: clientBuild,
+      configResolved(config) {
+        outDir = resolve(config.root, config.build.outDir);
+      },
+      closeBundle() {
+        writeFileSync(resolve(outDir, "bundle-info.json"), JSON.stringify(info, null, 2) + "\n");
+      },
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   const siteUrl = mode === "mobile" ? "" : env.VITE_SITE_URL || "";
+  const app = mode === "mobile" ? appBundleInfo() : null;
   return {
     base: env.VITE_BASE || "/",
+    define: app?.define ?? {
+      __APP_BUNDLE_ID__: JSON.stringify("web"),
+      __APP_NATIVE_FINGERPRINT__: JSON.stringify(""),
+      __APP_UPDATE_BASE_URL__: JSON.stringify(""),
+    },
     plugins: [
+      app?.plugin,
       react(),
       tailwindcss(),
       securityPolicy(env.VITE_API_URL || "http://localhost:8000"),
       siteUrl ? seo(siteUrl, env.VITE_GOOGLE_SITE_VERIFICATION || "") : null,
-      spaFallback(),
+      mode === "mobile" ? null : spaFallback(),
     ],
     server: { port: 5173, strictPort: true },
     preview: { port: 4173 },
