@@ -19,7 +19,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api-level: [29, 34, 36]
+        # Not 29: its emulator image has a 2017 WebView (Chrome 60) that real phones replace through the Play Store.
+        api-level: [34, 36]
     steps:
       - uses: actions/checkout@v7
       - name: Download the APK
